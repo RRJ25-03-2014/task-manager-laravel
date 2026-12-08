@@ -33,7 +33,7 @@ tests/
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.4+
 - Composer 2.x
 - MySQL 8.0+ / MariaDB 10.6+
 
@@ -129,7 +129,7 @@ php artisan test
 ## Deployment (Railway)
 
 1. Provision a **MySQL** service in your Railway project.
-2. Create a service from this repository. Railway builds via Nixpacks and starts the app using `railway.json` / `Procfile`.
+2. Create a service from this repository. Railway builds via the included `Dockerfile` (PHP 8.4) using `railway.json`.
 3. Configure environment variables:
 
 ```env
