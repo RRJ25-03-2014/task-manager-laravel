@@ -12,14 +12,17 @@ class HealthController extends ApiController
         try {
             DB::connection()->getPdo();
             $dbConnected = true;
+            $driver = DB::connection()->getDriverName();
         } catch (\Throwable) {
             $dbConnected = false;
+            $driver = config('database.default');
         }
 
         return response()->json([
             'status' => $dbConnected ? 'ok' : 'error',
             'service' => 'laravel-api',
             'database' => $dbConnected ? 'connected' : 'disconnected',
+            'driver' => $driver,
         ], $dbConnected ? 200 : 503);
     }
 }
