@@ -116,11 +116,18 @@ class TaskService
         if ($this->djangoClient->isConfigured()) {
             $remote = $this->djangoClient->validateTransition($task->id, $targetStatus, $actor->role, $actor->id);
             if ($remote !== null) {
-                if ($remote['status'] >= 400) {
-                    $this->abortJson($remote['status'], $remote['body']['message'] ?? 'Invalid status transition.');
+                if ($remote['status'] >= 400 && $remote['status'] < 500 && $remote['status'] !== 404) {
+                    $errorMessage = $remote['body']['message']
+                        ?? $remote['body']['detail']
+                        ?? 'Invalid status transition.';
+                    $this->abortJson($remote['status'], $errorMessage);
                 }
 
-                return $task->refresh()->load(['project', 'assignee', 'creator', 'closedBy']);
+                if ($remote['status'] < 400) {
+                    return $task->refresh()->load(['project', 'assignee', 'creator', 'closedBy']);
+                }
+
+                report(new \RuntimeException("Django transition validation returned HTTP {$remote['status']}."));
             }
         }
 
@@ -169,11 +176,16 @@ class TaskService
             try {
                 $remote = $this->djangoClient->closeOverdueTask($task->id, $admin->id);
                 if ($remote !== null) {
-                    if ($remote['status'] >= 400) {
-                        $this->abortJson($remote['status'], $remote['body']['message'] ?? 'Unable to close overdue task.');
+                    if ($remote['status'] >= 400 && $remote['status'] < 500 && $remote['status'] !== 404) {
+                        $errorMessage = $remote['body']['message']
+                            ?? $remote['body']['detail']
+                            ?? 'Unable to close overdue task.';
+                        $this->abortJson($remote['status'], $errorMessage);
                     }
 
-                    return $task->refresh()->load(['project', 'assignee', 'creator', 'closedBy']);
+                    if ($remote['status'] < 400) {
+                        return $task->refresh()->load(['project', 'assignee', 'creator', 'closedBy']);
+                    }
                 }
             } catch (\Throwable $e) {
                 report($e);
