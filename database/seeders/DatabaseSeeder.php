@@ -14,28 +14,28 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+            ['email' => 'admin@projectmgt.com'],
             [
                 'name' => 'Admin Manager',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('Password@123'),
                 'role' => User::ROLE_ADMIN,
             ]
         );
 
         $user = User::firstOrCreate(
-            ['email' => 'user@example.com'],
+            ['email' => 'user@projectmgt.com'],
             [
                 'name' => 'Alex Turner',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('Password@123'),
                 'role' => User::ROLE_USER,
             ]
         );
 
         $sarah = User::firstOrCreate(
-            ['email' => 'sarah@example.com'],
+            ['email' => 'sarah@projectmgt.com'],
             [
                 'name' => 'Sarah Jenkins',
-                'password' => Hash::make('password123'),
+                'password' => Hash::make('Password@123'),
                 'role' => User::ROLE_USER,
             ]
         );

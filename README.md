@@ -84,11 +84,11 @@ php artisan test
 
 ## Seeded Test Credentials
 
-| Role  | Email               | Password    |
-| ----- | ------------------- | ----------- |
-| Admin | `admin@example.com` | `password123` |
-| User  | `user@example.com`  | `password123` |
-| User  | `sarah@example.com` | `password123` |
+| Role  | Email                  | Password       |
+| ----- | ---------------------- | -------------- |
+| Admin | `admin@projectmgt.com` | `Password@123` |
+| User  | `user@projectmgt.com`  | `Password@123` |
+| User  | `sarah@projectmgt.com` | `Password@123` |
 
 ## API Reference
 
