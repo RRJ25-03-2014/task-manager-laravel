@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 class TaskManagementTest extends TestCase
@@ -26,13 +27,44 @@ class TaskManagementTest extends TestCase
         $this->otherMember = User::factory()->create(['role' => User::ROLE_USER]);
     }
 
-    public function test_user_can_register_and_login(): void
+    public function test_user_can_register_with_strong_password_and_captcha_and_login(): void
     {
+        $captchaRes = $this->getJson('/api/captcha');
+        $captchaRes->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure(['data' => ['captcha_id', 'image', 'expires_in']]);
+
+        Cache::put('captcha:test-captcha-id', 'Ab7K9m', now()->addMinutes(5));
+
+        $this->postJson('/api/register', [
+            'name' => 'New Developer',
+            'email' => 'weak@example.com',
+            'password' => 'weakpass',
+            'password_confirmation' => 'weakpass',
+            'captcha_id' => 'test-captcha-id',
+            'captcha_code' => 'Ab7K9m',
+        ])->assertStatus(422)->assertJsonValidationErrors(['password']);
+
+        Cache::put('captcha:test-captcha-id', 'Ab7K9m', now()->addMinutes(5));
+
+        $this->postJson('/api/register', [
+            'name' => 'New Developer',
+            'email' => 'bot@example.com',
+            'password' => 'StrongPass@123',
+            'password_confirmation' => 'StrongPass@123',
+            'captcha_id' => 'test-captcha-id',
+            'captcha_code' => 'WRONG1',
+        ])->assertStatus(422)->assertJsonValidationErrors(['captcha_code']);
+
+        Cache::put('captcha:test-captcha-id', 'Ab7K9m', now()->addMinutes(5));
+
         $registerRes = $this->postJson('/api/register', [
             'name' => 'New Developer',
             'email' => 'dev@example.com',
-            'password' => 'secret123',
-            'password_confirmation' => 'secret123',
+            'password' => 'StrongPass@123',
+            'password_confirmation' => 'StrongPass@123',
+            'captcha_id' => 'test-captcha-id',
+            'captcha_code' => 'ab7k9m',
         ]);
 
         $registerRes->assertCreated()
@@ -40,9 +72,18 @@ class TaskManagementTest extends TestCase
             ->assertJsonPath('data.user.role', User::ROLE_USER)
             ->assertJsonStructure(['data' => ['token', 'user']]);
 
+        $this->postJson('/api/register', [
+            'name' => 'Replay Bot',
+            'email' => 'replay@example.com',
+            'password' => 'StrongPass@123',
+            'password_confirmation' => 'StrongPass@123',
+            'captcha_id' => 'test-captcha-id',
+            'captcha_code' => 'Ab7K9m',
+        ])->assertStatus(422)->assertJsonValidationErrors(['captcha_code']);
+
         $loginRes = $this->postJson('/api/login', [
             'email' => 'dev@example.com',
-            'password' => 'secret123',
+            'password' => 'StrongPass@123',
         ]);
 
         $loginRes->assertOk()

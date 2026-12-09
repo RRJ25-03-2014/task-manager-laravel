@@ -6,12 +6,19 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\CaptchaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends ApiController
 {
+    public function __construct(private readonly CaptchaService $captchaService) {}
+
+    public function captcha(): JsonResponse
+    {
+        return $this->successResponse($this->captchaService->generate());
+    }
     public function register(RegisterRequest $request): JsonResponse
     {
         $data = $request->validated();

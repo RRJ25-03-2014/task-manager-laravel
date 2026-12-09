@@ -94,11 +94,12 @@ php artisan test
 
 ### Public Endpoints
 
-| Method | Endpoint        | Description                 |
-| ------ | --------------- | --------------------------- |
-| GET    | `/api/health`   | Service & database health   |
-| POST   | `/api/register` | Register a new `user`       |
-| POST   | `/api/login`    | Authenticate & issue token  |
+| Method | Endpoint        | Description                         |
+| ------ | --------------- | ----------------------------------- |
+| GET    | `/api/health`   | Service & database health           |
+| GET    | `/api/captcha`  | Generate SVG alphanumeric captcha   |
+| POST   | `/api/register` | Register a new `user`               |
+| POST   | `/api/login`    | Authenticate & issue token          |
 
 ### Authenticated Endpoints (`Authorization: Bearer <token>`)
 
